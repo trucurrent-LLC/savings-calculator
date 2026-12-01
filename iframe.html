@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery Savings Estimator</title>
+<!--
+  trucurrent savings estimator 1.0.0, iframe version.
+  Host this page next to tc-savings.js and tc-savings-data.json. Choose the layout with ?layout=a, b or c.
+  The page tells its parent how tall it is, so the parent can size the iframe; the parent snippet is
+  in the Designer Guide ("Option 3"). The call to action opens the contact page in the whole window.
+-->
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { font-family: "helvetica-neue-lt-pro", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  :root { --dark-brown: #231e1b; ---tan: #ebede5; ---sage: #667061; ---steel: #b5cece; ---slate: #576a78; ---charcoal: #3f4945; }
+</style>
+</head>
+<body>
+<tc-savings-estimator id="tc-frame-widget" data-src="tc-savings-data.json" cta="link" cta-url="https://www.trucurrent.com/contact-us" cta-target="_top">
+  <p>Estimate your bill savings from a battery installed at no cost to you. <a href="https://www.trucurrent.com/contact-us" target="_top">Talk to our team</a>.</p>
+</tc-savings-estimator>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var w = document.getElementById('tc-frame-widget');
+    var layout = q.get('layout');
+    if (layout) w.setAttribute('layout', layout);
+    var origin = '*';
+    try { if (document.referrer) origin = new URL(document.referrer).origin; } catch (e) { origin = '*'; }
+    var last = 0;
+    function send() {
+      var h = document.documentElement.scrollHeight;
+      if (h === last || window.parent === window) return;
+      last = h;
+      window.parent.postMessage({ type: 'tc-savings:height', height: h }, origin);
+    }
+    if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+    window.addEventListener('load', send);
+  })();
+</script>
+<script src="tc-savings.js"></script>
+</body>
+</html>
